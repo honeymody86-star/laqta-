@@ -208,6 +208,8 @@ select option{color:#111}
 #deck.can .back:nth-child(3){animation:pulse 1s infinite alternate;outline:3px solid var(--accent)}
 .back{display:block;border-radius:9px;background:var(--back) center/cover;border:2px solid #fff;box-shadow:0 3px 8px #0007;aspect-ratio:63/88}
 .mini{display:inline-flex;margin-inline-start:6px;vertical-align:middle}.mini i{width:11px;height:15px;border-radius:2px;background:var(--back) center/cover;border:1px solid #fff;margin-inline-start:-5px}
+#ldots span{display:inline-block;animation:bob 1.2s infinite}#ldots span:nth-child(2){animation-delay:.2s}#ldots span:nth-child(3){animation-delay:.4s}@keyframes bob{50%{transform:translateY(-10px);opacity:.4}}
+#lcnt.go2{animation:pop .5s}
 #kgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #kgrid button{width:92px;aspect-ratio:63/88;border:0;padding:0;perspective:700px;background:none;cursor:pointer}
 #kgrid .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
@@ -274,6 +276,14 @@ select option{color:#111}
 </div></div>
 <div class="ov" id="pov" hidden style="background:#120a2e"><div class="box"><h2 id="ptitle"></h2><div>أخفِ الشاشة عن غيره، ثم اضغط حين يمسك الجوال.</div><button class="go" id="pgo">أنا جاهز</button></div></div>
 <div class="ov" id="kov" hidden><div class="box"><h2 id="ktitle"></h2><div id="ksub"></div><div id="kgrid"></div></div></div>
+<div class="ov" id="lob" hidden style="background:#120a2ef2"><div class="box">
+  <h2 id="lt"></h2><div id="ls"></div>
+  <div class="code" id="lcode" style="font:800 40px var(--disp);letter-spacing:8px;color:var(--accent);direction:ltr"></div>
+  <div id="ldots" style="font-size:30px;letter-spacing:6px"><span>●</span><span>●</span><span>●</span></div>
+  <div id="lcnt" hidden style="font:800 96px var(--disp);color:var(--accent);line-height:1"></div>
+  <button class="go alt" id="lcopy">انسخ رسالة الدعوة</button><div id="lcopyt" style="font-size:12px;word-break:break-all" hidden></div>
+  <button class="plain" id="lcancel">إلغاء</button>
+</div></div>
 <div class="ov" id="sov" hidden><div class="box"><div id="sbody" style="display:contents"></div><button class="go" id="sgo"></button></div></div>
 <div id="conf" aria-hidden="true"></div>
 
@@ -606,21 +616,22 @@ const des=x=>Object.assign({k:x.k,n:x.n,g:x.g},x.a?{a:x.a}:{},x.cid!=null?{c:C[x
 function net(t){$('netst').textContent=t}
 function send(d){if(!ROOM)return;if(role==='guest'){if(Date.now()-gwait<1200)return;gwait=Date.now();coach('تم الإرسال…')}try{ROOM.emit('move',d)}catch(e){net('تعذر الإرسال. تأكد من الاتصال.')}}
 function sync(){if(role!=='host'||!ROOM||!P)return;seq++;
-  try{ROOM.emit('move',{t:'st',seq,cfg:{tl:cfg.tl,nl:cfg.nl,mode:cfg.mode,snd:cfg.snd},r,rs,rn,s,wins,rp,names:P.map(p=>p.name),counts:P.map(p=>p.hand.length),hand:P[1].hand.map(ser),pile:ser(pile),prev:discard.length?ser(discard[discard.length-1]):null,chosen,pending,lastBy,turn,over,seen:[...seen],set:set.map(c=>c.id),secret:secret?secret.id:null,secFound,spoke,fxN,fxT,sum:sumInfo})}catch(e){}}
+  try{ROOM.emit('move',{t:'st',seq,cfg:{tl:cfg.tl,nl:cfg.nl,mode:cfg.mode,snd:cfg.snd},r,rs,rn,s,wins,rp,names:P.map(p=>p.name),counts:P.map(p=>p.hand.length),dk:deck.length,hand:P[1].hand.map(ser),pile:ser(pile),prev:discard.length?ser(discard[discard.length-1]):null,chosen,pending,lastBy,turn,over,seen:[...seen],set:set.map(c=>c.id),secret:secret?secret.id:null,secFound,spoke,fxN,fxT,sum:sumInfo})}catch(e){}}
 function msgOf(m){if(m&&m.t)return m;if(m&&m.data&&m.data.t)return m.data;if(m&&m.payload&&m.payload.t)return m.payload;return null}
 function onMsg(m){const d=msgOf(m);if(!d)return;
   if(role==='host'){
     if(d.t==='hello'){const nm=String(d.name||'صديقك').slice(0,14);
-      if(!P||!cfg.online){cfg=readCfg();cfg.online=true;cfg.friend=false;cfg.n=2;cfg.me=myName();cfg.peer=nm;r=rs=+$('r0').value;rn=1;s=1;wins=[0,0];rp=[0,0];order=shuffle(C.map(c=>c.id));net('دخل '+nm+'. بدأت المباراة.');startStage()}else sync();return}
+      if(!P||!cfg.online){if(starting)return;starting=true;try{ROOM.emit('move',{t:'go',name:myName()})}catch(e){}countdown(`انضم ${nm}!`,()=>{cfg=readCfg();cfg.online=true;cfg.friend=false;cfg.n=2;cfg.me=myName();cfg.peer=nm;r=rs=+$('r0').value;rn=1;s=1;wins=[0,0];rp=[0,0];order=shuffle(C.map(c=>c.id));$('lob').hidden=true;startStage()})}else sync();return}
     if(d.t==='act'&&P&&!over&&turn===1){
       if(d.kind==='draw')return humanDraw(1);
       const i=+d.i,c=P[1].hand[i];if(c&&can(c)){if(c.a==='p4')chosen='BRGY'.includes(d.k)?d.k:'B';play(1,i)}else sync()}
     return}
+  if(role==='guest'&&d.t==='go'&&!starting){starting=true;clearInterval(helloT);countdown(`انضممت إلى غرفة ${String(d.name||'صديقك').slice(0,14)}!`,()=>{})}
   if(role==='guest'&&d.t==='st'&&d.seq>lastSeq)apply(d);
 }
-function apply(st){lastSeq=st.seq;clearInterval(helloT);
+function apply(st){lastSeq=st.seq;clearInterval(helloT);$('lob').hidden=true;
   cfg=Object.assign({},cfg,{tl:st.cfg.tl,nl:st.cfg.nl,mode:st.cfg.mode,snd:st.cfg.snd,pr:$('pr').value,n:2,online:true,friend:false,opt:{}});
-  r=st.r;rs=st.rs||1;rn=st.rn||1;s=st.s;wins=st.wins;rp=st.rp;
+  deck=Array(st.dk||0).fill(0);r=st.r;rs=st.rs||1;rn=st.rn||1;s=st.s;wins=st.wins;rp=st.rp;
   P=st.names.map((name,i)=>({name:String(name),ai:false,remote:i===0,hand:i===1?st.hand.map(des):Array(st.counts[i]).fill(0)}));
   view=1;const np=des(st.pile),changed=!pile||lastTop==null||JSON.stringify(ser(np))!==JSON.stringify(ser(pile))||st.spoke!==heard;
   pile=np;discard=st.prev?[des(st.prev)]:[];chosen=st.chosen;pending=st.pending;lastBy=st.lastBy;turn=st.turn;over=st.over;
@@ -638,6 +649,13 @@ function guestSum(u){const s0=s;if(u.s)s=u.s;const d=LANGS[cfg.tl][1],host=esc(P
   else h=`<h2>انتهت مرحلة ${esc(u.st)}</h2><div>الفائز بالمرحلة: <b>${esc(u.w)}</b></div>${u.rw?`<div class="rw">🏆 الفائز بالجولة: <b>${esc(u.rw)}</b></div>`:''}<div class="sc">${P.map((p,i)=>`<span>${esc(p.name)}<b>${+u.sc[i]}</b>نقطة<b>${+u.wi[i]}</b>جولة</span>`).join('')}</div><h3>${u.story?'قصة الجولة كاملة. اضغط أي سطر لتسمعه.':'كل أوراق المرحلة. اضغط لتسمع.'}</h3><ol class="lst">${set.map(c=>`<li><button data-t="${esc(tx(c))}">${c.e}<span class="x" data-cid="${c.id}"><span class="tt" dir="${d}">${tk(tx(c))}</span>${prons({c},tx(c))}<small class="cr" dir="${LANGS[cfg.nl][1]}">${tk(tr(c))}</small></span>🔊</button></li>`).join('')}</ol>`;
   s=s0;  $('sbody').innerHTML=h;$('sgo').textContent=`بانتظار ${host} ليكمل…`;$('sov').hidden=false;
 }
+let starting=false,cdT=null;
+function lobby(kind,code){starting=false;$('lcnt').hidden=true;$('ldots').hidden=false;$('lcopyt').hidden=true;$('lcode').textContent=code;
+  $('lt').textContent=kind==='host'?'في انتظار انضمام صديقك':'جارٍ الدخول إلى الغرفة';
+  $('ls').textContent=kind==='host'?'أرسل له رسالة الدعوة. تبدأ المباراة لكما معاً لحظة دخوله.':'تبدأ المباراة لكما معاً بعد لحظات.';
+  $('lcopy').hidden=kind!=='host';$('lob').hidden=false}
+function countdown(title,done){$('lt').textContent=title;$('ls').textContent='تبدأ المباراة بعد';$('ldots').hidden=true;$('lcopy').hidden=true;$('lcopyt').hidden=true;$('lcode').textContent='';$('lcancel').hidden=true;
+  let n=3;const tick=()=>{if(n===0){$('lcancel').hidden=false;return done()}const e=$('lcnt');e.hidden=false;e.textContent=n;e.classList.remove('go2');void e.offsetWidth;e.classList.add('go2');try{tone(n===1?880:660,.18,'triangle',.3)}catch(x){}n--;cdT=setTimeout(tick,1000)};tick()}
 function myName(){return ($('myname').value.trim()||'لاعب').slice(0,14)}
 function readCfg(){return{opt:{gold:$('o_gold').checked,gift:$('o_gift').checked,combo:$('o_combo').checked,secret:$('o_secret').checked,stack:$('o_stack').checked},music:$('o_music').checked,pr:$('pr').value,snd:(document.querySelector('input[name=snd]:checked')||{}).value,rate:+$('rt').value,voice:$('vc').value,tl:$('tl').value,nl:$('nl').value,n:2,mode:document.querySelector('input[name=md]:checked').value}}
 async function joinRoom(code){if(!NET){net('اللعب عن بُعد غير متاح هنا.');return false}
@@ -646,13 +664,15 @@ async function joinRoom(code){if(!NET){net('اللعب عن بُعد غير مت
   ROOM.on('move',onMsg);clearInterval(hbT);hbT=setInterval(sync,3000);return true}
 $('hostb').onclick=async()=>{musicOn($('o_music').checked);const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
   role='host';cfg=readCfg();if(!await joinRoom(code))return;
-  $('codev').textContent=code;$('hostbox').hidden=false;net('بانتظار صديقك… أرسل له الدعوة، وتبدأ المباراة فور دخوله.')};
+  $('codev').textContent=code;lobby('host',code)};
+$('lcopy').onclick=()=>{$('copyb').onclick();$('lcopyt').textContent=$('copyt').textContent;$('lcopyt').hidden=false};
+$('lcancel').onclick=()=>{clearTimeout(cdT);clearInterval(helloT);try{ROOM&&ROOM.leave&&ROOM.leave()}catch(e){}ROOM=null;role=null;starting=false;$('lob').hidden=true;$('hostbox').hidden=true;net('أُلغيت الغرفة.')};
 $('copyb').onclick=()=>{const code=$('codev').textContent,t=`تعال نلعب «لقطة» ونتعلم! افتح الرابط ثم اضغط «ادخل غرفة صديقك». رمز الغرفة: ${code}
 ${GAME_URL}#r${code}`;
   $('copyt').textContent=t;$('copyt').hidden=false;
   try{navigator.clipboard.writeText(t).then(()=>net('نُسخت الدعوة. أرسلها لصديقك.'),()=>net('انسخ النص الظاهر وأرسله.'))}catch(e){net('انسخ النص الظاهر وأرسله.')}};
 $('joinb').onclick=async()=>{musicOn($('o_music').checked);const code=$('codein').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return net('اكتب رمز الغرفة: أربعة أحرف.');
-  role='guest';cfg=readCfg();if(!await joinRoom(code))return;net('جارٍ الاتصال بصديقك…');
+  role='guest';cfg=readCfg();if(!await joinRoom(code))return;lobby('guest',code);
   const hi=()=>{try{ROOM.emit('move',{t:'hello',name:myName()})}catch(e){}};hi();clearInterval(helloT);helloT=setInterval(hi,2000)};
 try{const m=/^#r([A-Z]{4})$/.exec(location.hash);if(m)$('codein').value=m[1]}catch(e){}
 (function wire(n){const W=typeof window!=='undefined'?window:null;
