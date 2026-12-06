@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لقطة: لعبة السلسلة</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* رحلة قافلة عند الغروب: سماء ملوّنة وكثبان وطريق منقّط، والأوراق بيضاء فوقها. شاشة واحدة: مقاعد، لوحة الجولة، الطاولة، المرشد، اليد. */
 :root{color-scheme:dark;--sky1:#231556;--sky2:#6d2a8c;--sky3:#ef5d60;--sky4:#ffb85c;--paper:#fffaf0;--ink:#1d1436;--accent:#ffd23f;--soft:#eadcff;--glass:#1d1436b3;
@@ -27,9 +27,9 @@ button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px s
  html body header h1{font-size:34px}html body #hd{font-size:16px}html body .pill{font-size:15px}
  html body #game{max-width:1100px;width:100%;margin:0 auto}
  html body #score{font-size:15px}html body .seat{max-width:170px}html body .seat b{font-size:16px}html body .tile{width:36px;height:36px;font-size:21px}
- html body #topc{width:380px}html body #topc .card .ce{font-size:92px}html body #topc .card .ct{font-size:36px}html body #game[data-s="2"] #topc .card .ct{font-size:30px}html body #game[data-s="3"] #topc .card .ct{font-size:26px}html body #topc .card .cr{font-size:20px}
+ html body #topc{width:min(28vh,380px)}html body #topc .card .ce{font-size:64px}html body #topc .card .ct{font-size:28px}html body #game[data-s="2"] #topc .card .ct{font-size:30px}html body #game[data-s="3"] #topc .card .ct{font-size:26px}html body #topc .card .cr{font-size:20px}
  html body #coach{font-size:17px}html body #hand{justify-content:center;flex-wrap:wrap;overflow:visible}
- html body #game[data-s="1"]{--cw:110px;--ch:150px}html body #game[data-s="2"]{--cw:130px;--ch:160px}html body #game[data-s="3"]{--cw:160px;--ch:180px}
+ html body #game[data-s="1"]{--cw:92px}html body #game[data-s="2"]{--cw:104px}html body #game[data-s="3"]{--cw:124px}
  html body .card .ce{font-size:38px}html body .card .ct{font-size:15px}html body .card .cr{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -116,7 +116,7 @@ select option{color:#111}
       <label><input type="radio" name="n" id="n3" value="3"><span>3<small>كلٌّ لنفسه</small></span></label>
       <label><input type="radio" name="n" id="n4" value="4" checked><span>4<small>فريقان</small></span></label>
     </div>
-    <div class="opts" style="margin-top:8px"><label><input type="checkbox" id="fr"><span><b>👥 صديق معي على الجهاز نفسه.</b> تتبادلان الجوال، وتُخفى أوراق كل واحد عن الآخر. في الأربعة يكون صديقك شريكك.</span></label></div>
+    <div class="opts" style="margin-top:8px"><label><input type="checkbox" id="fr"><span><b>👥 صديق معي على الجهاز نفسه.</b> تتبادلان الجوال، ويظهر لكل واحد أوراقه حين يأتي دوره. في الأربعة يكون صديقك شريكك.</span></label><label><input type="checkbox" id="nobots"><span><b>🚫🤖 بدون لاعبين آليين:</b> أنا وصديقي فقط، مهما كان العدد المختار.</span></label></div>
   </fieldset>
   <fieldset id="net"><legend>🌐 العب مع صديق من جواله (لاعبان)</legend>
     <label for="myname" style="font-size:12px;color:var(--soft)">اسمك كما يراه صديقك</label>
@@ -169,7 +169,7 @@ select option{color:#111}
 #mus,#spd{background:#ffffff26;border:2px solid #ffffff55;border-radius:10px;padding:5px 10px;color:#fff}
 #hand{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 6px;min-height:150px;align-items:flex-end}
 #game[data-s="1"]{--cw:84px;--ch:118px}#game[data-s="2"]{--cw:100px;--ch:128px}#game[data-s="3"]{--cw:124px;--ch:150px}
-.card{--kc:#888;flex:none;width:var(--cw);min-height:var(--ch);border:0;border-radius:14px;background:var(--paper);color:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5px 5px;box-shadow:0 4px 10px #0007;transition:transform .2s,box-shadow .2s;overflow:hidden;gap:1px}
+.card{--kc:#888;flex:none;width:var(--cw);aspect-ratio:63/88;min-height:0;border:0;border-radius:14px;background:var(--paper);color:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5px 5px;box-shadow:0 4px 10px #0007;transition:transform .2s,box-shadow .2s;overflow:hidden;gap:1px}
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:14px;background:var(--kc)}
 .card .cn{position:absolute;top:2px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--kc);color:#fff;font:800 14px/22px var(--disp);text-align:center}
 .card .ce{font-size:30px;line-height:1.15}
@@ -186,8 +186,23 @@ select option{color:#111}
 .card .ck{font-size:9.5px;color:var(--kc);font-weight:600;margin-top:auto}
 .card.act{background:var(--kc);color:#fff}.card.act .ce{font:800 34px var(--disp)}.card.act .cr,.card.act .ck{color:#ffffffcc}
 .card.act.w{background:conic-gradient(#2a62d9,#1f9a5d,#d99500,#e0413c,#2a62d9)}
-#topc{position:relative;width:min(80vw,310px);cursor:pointer}
-#topc .card{width:100%;min-height:min(62vw,250px);border-radius:22px;padding:30px 14px 12px;gap:4px;box-shadow:0 14px 30px #0008}
+#tablerow{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+#deck{position:relative;width:62px;aspect-ratio:63/88;flex:none;cursor:pointer;border:0;background:none;padding:0}
+#deck .back{position:absolute;inset:0}#deck .back:nth-child(2){transform:translate(-3px,-3px)}#deck .back:nth-child(3){transform:translate(-6px,-6px)}
+#deck b{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
+#deck.can .back:nth-child(3){animation:pulse 1s infinite alternate;outline:3px solid var(--accent)}
+.back{display:block;border-radius:9px;background:var(--back) center/cover;border:2px solid #fff;box-shadow:0 3px 8px #0007;aspect-ratio:63/88}
+.mini{display:inline-flex;margin-inline-start:6px;vertical-align:middle}.mini i{width:11px;height:15px;border-radius:2px;background:var(--back) center/cover;border:1px solid #fff;margin-inline-start:-5px}
+#kgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#kgrid button{width:76px;aspect-ratio:63/88;border:0;padding:0;perspective:700px;background:none;cursor:pointer}
+#kgrid .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+#kgrid .f,#kgrid .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9px}
+#kgrid .b{background:var(--back) center/cover;border:2px solid #fff;box-shadow:0 4px 10px #0008}
+#kgrid .f{transform:rotateY(180deg);background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;padding:4px}
+#kgrid .f b{font-size:10.5px;line-height:1.2;overflow-wrap:anywhere}
+#kgrid .flip .in{transform:rotateY(180deg)}#kgrid button:not(.flip):hover .in{transform:translateY(-6px)}
+#topc{position:relative;width:min(56vw,31vh,380px);cursor:pointer}
+#topc .card{width:100%;min-height:0;border-radius:22px;padding:30px 14px 12px;gap:4px;box-shadow:0 14px 30px #0008}
 #topc .card::before{height:22px}#topc .card .cn{width:34px;height:34px;font-size:20px;line-height:34px;top:4px;right:8px}
 #topc .card .ce{font-size:72px}#topc .card .ct{font-size:30px;line-height:1.25}#game[data-s="2"] #topc .card .ct{font-size:25px}#game[data-s="3"] #topc .card .ct{font-size:21px}
 #topc .card .cl{font-size:15px}#topc .card .cr{font-size:17px}#topc .card .ck{font-size:13px}
@@ -209,7 +224,7 @@ select option{color:#111}
   <div id="seats"></div>
   <div id="board" aria-label="لوحة الجولة"></div>
   <div id="sec"></div>
-  <div id="table"><div id="topc"></div><div id="pend"></div><div id="bubble" aria-live="polite"></div><div id="fx"></div></div>
+  <div id="table"><div id="tablerow"><button id="deck" aria-label="الكومة: اضغط لتسحب ورقة"></button><div id="topc"></div></div><div id="pend"></div><div id="bubble" aria-live="polite"></div><div id="fx"></div></div>
   <div id="coach" aria-live="polite"></div>
   <div id="bar"><span id="me"></span><button id="mus" aria-label="الموسيقى">🎵</button><button id="spd" aria-label="سرعة النطق"></button><button id="draw">اسحب</button></div>
   <div id="hand" aria-label="يدك"></div>
@@ -243,6 +258,7 @@ select option{color:#111}
   <div id="cpk"><button data-k="B" style="background:#2a62d9">أزرق · اسم</button><button data-k="R" style="background:#e0413c">أحمر · فعل</button><button data-k="G" style="background:#1f9a5d">أخضر · وصف</button><button data-k="Y" style="background:#d99500">أصفر · مكان</button></div>
 </div></div>
 <div class="ov" id="pov" hidden style="background:#120a2e"><div class="box"><h2 id="ptitle"></h2><div>أخفِ الشاشة عن غيره، ثم اضغط حين يمسك الجوال.</div><button class="go" id="pgo">أنا جاهز</button></div></div>
+<div class="ov" id="kov" hidden><div class="box"><h2 id="ktitle"></h2><div id="ksub"></div><div id="kgrid"></div></div></div>
 <div class="ov" id="sov" hidden><div class="box"><div id="sbody" style="display:contents"></div><button class="go" id="sgo"></button></div></div>
 <div id="conf" aria-hidden="true"></div>
 
@@ -359,6 +375,19 @@ function can(c){const t=pile;
 function cardH(c,cls,attr,kc,st){const d1=LANGS[cfg.tl][1],d2=LANGS[cfg.nl][1];
   return `<button data-cid="${c.c?c.c.id:''}" class="card ${c.g?'gold ':''}${c.a?'act ':''}${c.a==='p4'&&!kc?'w ':''}${cls||''}" style="--kc:${kc?K[kc][1]:K[c.k][1]};${st||''}" ${attr||''}>${c.a?'':`<span class="cn">${c.n}</span>`}<span class="ce">${c.a?ACT[c.a].e:c.c.e}</span><span class="ct" dir="${d1}">${tk(ctx(c))}</span>${c.a?(cfg.tl==='ru'&&(prMode()==='lat'||prMode()==='both')?`<span class="cl" dir="ltr">${tlit(ctx(c))}</span>`:''):prons(c,ctx(c))}<span class="cr" dir="${d2}">${tk(ctr(c))}</span><span class="ck">${c.a==='p4'&&kc?'اللون المطلوب: '+K[kc][0]:c.a?ACT[c.a].l:K[c.k][0]}</span></button>`}
 
+const BK=(()=>{const fr=(inner,mark,col)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 63 88'>${inner}<rect x='3' y='3' width='57' height='82' rx='4' fill='none' stroke='#e9c46a' stroke-width='1.8'/><rect x='6' y='6' width='51' height='76' rx='3' fill='none' stroke='#e9c46a' stroke-width='.7' stroke-dasharray='2 1.6'/>${[[9,9],[54,9],[9,79],[54,79]].map(([x,y])=>`<path d='M${x} ${y-3}L${x+3} ${y}L${x} ${y+3}L${x-3} ${y}Z' fill='#e9c46a'/>`).join('')}<circle cx='31.5' cy='44' r='12.5' fill='#fffaf0' stroke='#e9c46a' stroke-width='1.8'/><circle cx='31.5' cy='44' r='10' fill='none' stroke='${col}' stroke-width='.6'/><text x='31.5' y='49.6' font-size='15' text-anchor='middle' fill='${col}' font-family='Georgia,serif' font-weight='bold'>${mark}</text></svg>`;
+  const u=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`;
+  return{ru:u(fr(`<rect width='63' height='88' fill='#fff'/><rect y='29.3' width='63' height='29.4' fill='#0039A6'/><rect y='58.7' width='63' height='29.3' fill='#D52B1E'/>`,'Я','#D52B1E')),
+   en:u(fr(`<rect width='63' height='88' fill='#012169'/><path d='M0 0L63 88M63 0L0 88' stroke='#fff' stroke-width='10'/><path d='M0 0L63 88M63 0L0 88' stroke='#C8102E' stroke-width='3.4'/><path d='M31.5 0V88M0 44H63' stroke='#fff' stroke-width='14'/><path d='M31.5 0V88M0 44H63' stroke='#C8102E' stroke-width='8'/>`,'A','#012169')),
+   ar:u(fr(`<defs><pattern id='p' width='12' height='12' patternUnits='userSpaceOnUse'><path d='M6 .8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L.8 6L4.4 4.4Z' fill='none' stroke='#e9c46a' stroke-width='.55'/></pattern></defs><rect width='63' height='88' fill='#0b6b3a'/><rect width='63' height='88' fill='url(#p)'/>`,'ض','#0b6b3a'))}})();
+function setBack(){try{document.documentElement.style.setProperty('--back',BK[cfg.tl]||BK.en)}catch(e){}}
+let KP=null;
+function pickCards(v,k,done){if(deck.length<k*2){deck=shuffle(deck.concat(discard));discard=[]}
+  const offer=deck.splice(-Math.min(k*2,deck.length));KP={v,k,offer,got:0,done};
+  $('ktitle').textContent=`${P[v].name==='أنت'?'اختر':P[v].name+'، اختر'} ${k===2?'ورقتين':'4 أوراق'}`;
+  $('ksub').textContent='الأوراق مقلوبة. اضغط على الورقة التي تأخذها لتنكشف لك.';
+  $('kgrid').innerHTML=offer.map((c,i)=>`<button data-k="${i}" aria-label="ورقة مقلوبة"><div class="in"><div class="b"></div><div class="f">${c.a?ACT[c.a].e:c.c.e}<b dir="${LANGS[cfg.tl][1]}">${esc(ctx(c))}</b></div></div></button>`).join('');
+  if(view!==v&&!P[v].ai&&!P[v].remote){view=v;render()}$('kov').hidden=false}
 function renderTop(){
   const fr=lastBy<0?['0','-200px','-20deg']:lastBy===view?['0','300px','25deg']:[(lastBy%2?'-':'')+'40vw','-260px','-30deg'];
   const prev=discard.length&&lastTop?cardH(discard[discard.length-1],'prev','',discard[discard.length-1].a==='p4'?chosen:null):'';
@@ -371,20 +400,21 @@ function render(){
   $('hd').textContent=`الجولة ${rn} من 10 · ${cfg.mode==='t'?T[r-1][0]:'مخلوطة'}`;
   $('pills').innerHTML=STAGES.map((x,i)=>`<span class="pill${i+1===s?' on':i+1<s?' done':''}">${x[0]} ${x[1]}</span>`).join('');
   $('score').textContent=sides().map(sd=>`${sideName(sd)}: ${wins[sd]} جولة، ${rp[sd]} نقطة`).join('  ·  ');
-  $('seats').innerHTML=P.map((p,i)=>`<div class="seat t${side(i)===0?'a':'b'}${lastBy===i?' on':''}"><b>${p.name}</b><span>${lastBy===i?'لعب الورقة الظاهرة':(n()===4&&i===2?'شريكك · ':'')+p.hand.length+' ورقة'}</span></div>`).join('');
+  $('seats').innerHTML=P.map((p,i)=>`<div class="seat t${side(i)===0?'a':'b'}${lastBy===i?' on':''}"><b>${p.name}<span class="mini">${'<i></i>'.repeat(Math.min(p.hand.length,6))}</span></b><span>${lastBy===i?'لعب الورقة الظاهرة':(n()===4&&i===2?'شريكك · ':'')+p.hand.length+' ورقة'}</span></div>`).join('');
   $('board').innerHTML=set.map(c=>`<button class="tile${seen.has(c.id)?' lit':''}" data-c="${c.id}" aria-label="ورقة من لوحة الجولة">${c.e}</button>`).join('');
   if(pile!==lastTop)renderTop();
   sync();
   $('pend').textContent=pending?`أوراق السحب المتراكمة: ${pending}`:'';
   const mine=!P[turn].ai&&turn===view&&!over;
+  $('deck').innerHTML='<i class="back"></i><i class="back"></i><i class="back"></i><b>'+deck.length+'</b>';$('deck').className=mine?'can':'';
   $('sec').innerHTML=secret?(secFound?`🕵️ الكلمة السرية كانت <b>${tx(secret)}</b> (${tr(secret)})`:`🕵️ الكلمة السرية معناها: <b>${tr(secret)}</b>`):'';
   $('me').textContent=`${mine?'دورك · ':''}${cfg.friend?P[view].name+' · ':''}يدك: ${P[view].hand.length} ورقة`;$('spd').textContent=(RATES.find(x=>x[0]===cfg.rate)||RATES[2])[1];$('draw').disabled=!mine;
   $('draw').textContent=pending&&mine?`اسحب ${pending}`:'اسحب ورقة';
-  $('hand').innerHTML=cfg.friend&&!mine?'<div class="hid">الأوراق مخفية حتى يأتي دور أحدكما</div>':P[view].hand.map((c,i)=>cardH(c,mine&&can(c)?'ok':'',`data-i="${i}"`,null,`--i:${i}`)).join('');
+  $('hand').innerHTML=P[view].hand.map((c,i)=>cardH(c,mine&&can(c)?'ok':'',`data-i="${i}"`,null,`--i:${i}`)).join('');
 }
 
 function startStage(){
-  gid++;over=false;pending=0;LL='';lastTop=null;chosen=null;lastBy=-1;seen=new Set();discard=[];
+  setBack();gid++;over=false;pending=0;LL='';lastTop=null;chosen=null;lastBy=-1;seen=new Set();discard=[];
   set=cfg.mode==='t'?C.filter(c=>c.t===r-1):order.slice((r-1)*12,r*12).map(i=>C[i]);
   deck=[];
   set.forEach((c,j)=>{for(let m=0;m<3;m++)deck.push({c,k:c.k,n:(j+m*3)%9+1})});
@@ -396,7 +426,7 @@ function startStage(){
   P=names.slice(0,n()).map((name,i)=>({name:i===fs&&!cfg.online?'صديقك':name,ai:i>0&&i!==fs,remote:cfg.online&&i===1,hand:deck.splice(0,hs)}));view=0;sumInfo=null;
   pile=deck.splice(deck.findIndex(c=>!c.a&&!c.g&&(!secret||c.c!==secret)),1)[0];seen.add(pile.c.id);
   turn=((r-1)*3+s-1)%n();
-  $('setup').hidden=true;$('sov').hidden=true;$('qov').hidden=true;$('cov').hidden=true;$('pov').hidden=true;$('game').hidden=false;
+  $('setup').hidden=true;$('sov').hidden=true;$('qov').hidden=true;$('cov').hidden=true;$('pov').hidden=true;$('kov').hidden=true;KP=null;$('game').hidden=false;
   $('bubble').innerHTML='ورقة البداية';renderTop();spoke++;
   $('hand').classList.add('deal');setTimeout(()=>$('hand').classList.remove('deal'),1200);
   LL=ctx(pile);say(LL,$('bq'));step();
@@ -409,7 +439,7 @@ function step(){
   }
   if(pl.ai)return after(aiMove,LL);
   if(pl.remote)return coach(`دور ${pl.name}. انتظر حتى يلعب من جواله.`);
-  if(turn!==view){$('ptitle').textContent=`دور ${pl.name}. سلّمه الجوال`;$('pov').hidden=false;return}
+  if(turn!==view){view=turn;render()}
   coach(pre+(pre='',''));coach($('coach').textContent+(pending?`عليك ${pending} أوراق. ردّ بورقة من النوع نفسه لتنقلها لمن بعدك، أو اضغط «اسحب».`:pl.hand.some(can)?'دورك. ارمِ ورقة مرفوعة: توافق ورقة الطاولة في اللون أو الرقم أو الصورة.':'لا ورقة توافق ورقة الطاولة. اسحب ورقة.'));
 }
 function play(pi,i){
@@ -430,10 +460,12 @@ function play(pi,i){
     if(!pl.hand.length)return endStage(pi);turn=t;return step()}
   const who=pl.name==='أنت'?'أنت':pl.name,t1=nx(pi),tn=P[t1].name;sfx('play');
   if(c.a==='skip'){fx('⛔');pre=note+`⛔ ${tn} توقّف دوره، و${who==='أنت'?'تلعب أنت':'يلعب '+who} مرة أخرى. `;coach(pre);turn=pi}
-  else if((c.a==='p2'||c.a==='p4')&&!cfg.opt.stack){const k=c.a==='p2'?2:4;draw(t1,k);fx('+'+k);sfx('draw');
-    if(c.a==='p2'){pre=note+`➕ ${tn} أخذ ورقتين ولا يلعب، و${who==='أنت'?'تلعب أنت':'يلعب '+who} مرة أخرى. `;turn=pi}
-    else{pre=note+`${who==='أنت'?'اخترتَ':who+' اختار'} اللون ${K[chosen][0]}. ${tn} أخذ 4 أوراق، وعليه أن يلعب هذا اللون. `;turn=t1}
-    coach(pre)}
+  else if((c.a==='p2'||c.a==='p4')&&!cfg.opt.stack){const k=c.a==='p2'?2:4;fx('+'+k);
+    const fin2=()=>{if(c.a==='p2'){pre=note+`➕ ${tn} أخذ ورقتين ولا يلعب، و${who==='أنت'?'تلعب أنت':'يلعب '+who} مرة أخرى. `;turn=pi}
+      else{pre=note+`${who==='أنت'?'اخترتَ':who+' اختار'} اللون ${K[chosen][0]}. ${tn} أخذ 4 أوراق، وعليه أن يلعب هذا اللون. `;turn=t1}
+      coach(pre);step()};
+    if(!P[t1].ai&&!P[t1].remote){render();const g=gid;setTimeout(()=>{if(g===gid)pickCards(t1,k,fin2)},900);return}
+    draw(t1,k);sfx('draw');return fin2()}
   else{if(c.a){pending+=c.a==='p2'?2:4;fx('+'+pending);coach(note+(c.a==='p4'?`${pl.name==='أنت'?'اخترتَ':pl.name+' اختار'} اللون ${K[chosen][0]}. على من بعده سحب ${pending} أو الرد بورقة +4.`:''))}else coach(note||(pl.ai?`${pl.name} رمى ورقة.`:''));turn=nx(pi)}
   step();
 }
@@ -498,8 +530,8 @@ $('nl').onchange=()=>{if($('nl').value===$('tl').value)$('tl').value=$('nl').val
 $('vtest').onclick=()=>{const keep=cfg;cfg={pr:$('pr').value,snd:(document.querySelector('input[name=snd]:checked')||{}).value,rate:+$('rt').value,voice:$('vc').value,tl:$('tl').value};say({en:'I buy fresh bread every morning.',ru:'Каждое утро я покупаю свежий хлеб.',ar:'أشتري خبزاً طازجاً كل صباح.'}[$('tl').value]);cfg=keep||cfg};
 try{speechSynthesis.onvoiceschanged=voices}catch(e){}
 $('start').onclick=()=>{musicOn($('o_music').checked);
-  cfg={friend:$('fr').checked,opt:{gold:$('o_gold').checked,gift:$('o_gift').checked,combo:$('o_combo').checked,secret:$('o_secret').checked,stack:$('o_stack').checked},music:$('o_music').checked,pr:$('pr').value,snd:(document.querySelector('input[name=snd]:checked')||{}).value,rate:+$('rt').value,voice:$('vc').value,tl:$('tl').value,nl:$('nl').value,n:+document.querySelector('input[name=n]:checked').value,mode:document.querySelector('input[name=md]:checked').value};
-  r=rs=+$('r0').value;rn=1;s=1;const k=cfg.n===4?2:cfg.n;wins=Array(k).fill(0);rp=Array(k).fill(0);
+  cfg={friend:$('fr').checked||$('nobots').checked,nobots:$('nobots').checked,opt:{gold:$('o_gold').checked,gift:$('o_gift').checked,combo:$('o_combo').checked,secret:$('o_secret').checked,stack:$('o_stack').checked},music:$('o_music').checked,pr:$('pr').value,snd:(document.querySelector('input[name=snd]:checked')||{}).value,rate:+$('rt').value,voice:$('vc').value,tl:$('tl').value,nl:$('nl').value,n:+document.querySelector('input[name=n]:checked').value,mode:document.querySelector('input[name=md]:checked').value};
+  if(cfg.nobots)cfg.n=2;r=rs=+$('r0').value;rn=1;s=1;const k=cfg.n===4?2:cfg.n;wins=Array(k).fill(0);rp=Array(k).fill(0);
   order=shuffle(C.map(c=>c.id));save();startStage();
 };
 $('resume').onclick=()=>{musicOn($('o_music').checked);const sv=load();if(!sv)return;({cfg,r,s,wins,rp,order}=sv);rs=sv.rs||1;rn=sv.rn||1;cfg.opt=cfg.opt||{};cfg.pr=cfg.pr||$('pr').value;cfg.rate=cfg.rate||+$('rt').value;cfg.voice=cfg.voice||$('vc').value;startStage()};
@@ -507,6 +539,10 @@ $('sgo').onclick=()=>{if(role==='guest')return;go&&go()};
 $('sbody').onclick=e=>{const b=e.target.closest('[data-t]');if(b)say(b.dataset.t,b.querySelector('.tt'))};
 function humanDraw(pi){const k=pending||1;draw(pi,k);pending=0;LL='';coach(P[pi].remote?`${P[pi].name} سحب ${k>1?k+' أوراق':'ورقة'}.`:k>1?`سحبتَ ${k} أوراق وانتقل الدور.`:'سحبتَ ورقة وانتقل الدور.');turn=nx(pi);step()}
 $('draw').onclick=()=>{if(P[turn].ai||turn!==view||over)return;if(role==='guest')return send({t:'act',kind:'draw'});humanDraw(turn)};
+$('deck').onclick=()=>$('draw').onclick();
+$('kgrid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!KP||b.classList.contains('flip')||KP.got>=KP.k)return;b.classList.add('flip');
+  const i=+b.dataset.k,c=KP.offer[i];KP.offer[i]=null;P[KP.v].hand.push(c);KP.got++;sfx('draw');if(!c.a)say(ctx(c));
+  if(KP.got>=KP.k){const kp=KP;KP=null;deck=shuffle(deck.concat(kp.offer.filter(Boolean)));setTimeout(()=>{$('kov').hidden=true;kp.done()},1300)}};
 $('pgo').onclick=()=>{view=turn;$('pov').hidden=true;step()};
 $('board').onclick=e=>{const b=e.target.closest('.lit');if(b)say(tx(C[+b.dataset.c]))};
 $('topc').onclick=()=>say(ctx(pile),$('bq'));
@@ -559,7 +595,7 @@ function apply(st){lastSeq=st.seq;clearInterval(helloT);
   view=1;const np=des(st.pile),changed=!pile||lastTop==null||JSON.stringify(ser(np))!==JSON.stringify(ser(pile))||st.spoke!==heard;
   pile=np;discard=st.prev?[des(st.prev)]:[];chosen=st.chosen;pending=st.pending;lastBy=st.lastBy;turn=st.turn;over=st.over;
   seen=new Set(st.seen);set=st.set.map(i=>C[i]);secret=st.secret!=null?C[st.secret]:null;secFound=st.secFound;
-  $('setup').hidden=true;$('game').hidden=false;
+  setBack();$('setup').hidden=true;$('game').hidden=false;
   if(changed){lastTop=null;$('bubble').textContent=lastBy<0?'ورقة البداية':lastBy===1?'أنت لعبتها':'لعبها '+P[lastBy].name}else lastTop=pile;
   render();
   if(st.spoke!==heard){heard=st.spoke;say(ctx(pile),$('bq'),cfg.snd==='host')}
