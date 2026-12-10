@@ -149,7 +149,7 @@ select option{color:#111}
       <label><input type="checkbox" id="o_gift" checked><span><b>🎁 ورقة الهدية:</b> ترميها فتنتقل ورقة عشوائية من يدك إلى خصمك، وينطقها الجوال للجميع. يدك تخفّ، ويده تثقل.</span></label>
       <label><input type="checkbox" id="o_combo" checked><span><b>🔥 الكومبو:</b> ثلاث أوراق متتالية من اللون نفسه، من أي لاعبين. من يرمي الثالثة يكسب نقطتين.</span></label>
       <label><input type="checkbox" id="o_stack"><span><b>🔁 الرد بالمثل:</b> من تُرمى عليه +2 أو +4 يستطيع صدّها بورقة مثلها، فتنتقل الأوراق مضاعفة لمن بعده. بدونها يسحب مباشرة.</span></label>
-      <label><input type="checkbox" id="o_hold" checked><span><b>⏸️ وقت للقراءة:</b> بعد أن تلعب، ينتظر الخصم حتى تضغط في أي مكان، فتقرأ الورقة على مهل.</span></label>
+      <label><input type="checkbox" id="o_hold" checked><span><b>🃏 الورقة بملء الشاشة:</b> كل ورقة تُلعب تظهر وحدها كبيرة. اضغط على أي كلمة لتسمعها وترى ترجمتها، واضغط خارج الورقة لتكمل.</span></label>
       <label><input type="checkbox" id="o_music" checked><span><b>🎵 موسيقى خلفية:</b> إيقاع هادئ يتسارع حين تقترب يد أحد اللاعبين من النهاية، وينخفض صوته وقت النطق.</span></label>
       <label><input type="checkbox" id="o_secret" checked><span><b>🕵️ الكلمة السرية:</b> يظهر لك معنى كلمة بلغتك فقط. انتبه لكل ما يُنطق، ومن يرمي ورقتها أولاً يكسب 3 نقاط.</span></label>
     </div>
@@ -230,6 +230,8 @@ select option{color:#111}
 .zh{font-size:13px;color:var(--soft)}
 @media (max-width:600px){.zc{width:min(86vw,46vh*.716)}#zbox{flex-direction:column;align-items:center}.zf .zt{font-size:19px}.zf .ze{font-size:48px}}
 #tap{margin:0 16px;background:var(--accent);color:var(--ink);border:0;border-radius:99px;padding:9px 18px;font:800 16px var(--disp);box-shadow:0 6px 20px #0008;animation:pulse 1s infinite alternate;pointer-events:none}
+#fs{flex-direction:column;gap:10px;background:#120a2ef7}#fsby{background:var(--accent);color:var(--ink);border-radius:99px;padding:3px 16px;font:800 15px var(--disp)}#fsc .card{animation:pop .45s cubic-bezier(.2,1.5,.5,1);border-width:4px;cursor:default}#fsc .card .ct .w{cursor:pointer}
+.ct .w,.zt .w{cursor:pointer}
 #kgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #kgrid button{width:92px;aspect-ratio:63/88;border:0;padding:0;perspective:700px;background:none;cursor:pointer}
 #kgrid .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
@@ -305,6 +307,7 @@ select option{color:#111}
   <button class="plain" id="lcancel">إلغاء</button>
 </div></div>
 <div class="ov" id="zov" hidden><div id="zbox" data-cid=""><div class="zc zf"><span class="zn"></span><div class="ze"></div><div class="ct zt"></div></div><div class="zc zb"><div class="zl">النطق</div><div class="zp"></div><div class="zl">الترجمة</div><div class="cr zr"></div></div></div><div class="zh">اضغط في أي مكان للإغلاق · 🔊 اضغط الورقة لتسمعها</div></div>
+<div class="ov" id="fs" hidden><div id="fsby"></div><div id="fsc"></div><div class="zh">اضغط أي كلمة لتسمعها · اضغط خارج الورقة لتكمل</div></div>
 <div class="ov" id="sov" hidden><div class="box"><div id="sbody" style="display:contents"></div><button class="go" id="sgo"></button></div></div>
 <div id="conf" aria-hidden="true"></div>
 
@@ -350,7 +353,7 @@ const tx=c=>c[cfg.tl][s-1],tr=c=>c[cfg.nl][s-1];
 const ctx=c=>c.a?ACT[c.a][cfg.tl]:tx(c.c),ctr=c=>c.a?ACT[c.a][cfg.nl]:tr(c.c);
 const nx=i=>(i+1)%n();
 let hold=false;
-const after=(fn,txt)=>{const g=gid,t0=Date.now();const w=()=>{if(g!==gid||over)return;if(hold)return setTimeout(w,150);if(speaking&&Date.now()-t0<8000)return setTimeout(w,150);setTimeout(()=>{if(g===gid&&!over)fn()},500)};setTimeout(w,700)};
+const after=(fn,txt)=>{const g=gid,t0=Date.now();const w=()=>{if(g!==gid||over)return;if(hold||fsOpen)return setTimeout(w,150);if(speaking&&Date.now()-t0<8000)return setTimeout(w,150);setTimeout(()=>{if(g===gid&&!over)fn()},500)};setTimeout(w,700)};
 const esc=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const RATES=[[.55,'🐢'],[.75,'🚶'],[.95,'🐇']];
 function say(t,el,mute){
@@ -447,13 +450,28 @@ function zoom(c){if(!c||!c.c)return;const z=$('zbox');z.dataset.cid=c.c.id;z.sty
   if((m==='lat'||m==='both')&&cfg.tl==='ru')ph+=`<span class="cl" dir="ltr">${tk(tlit(ctx(c)))}</span>`;
   z.querySelector('.zp').innerHTML=ph||'—';const zr=z.querySelector('.zr');zr.dir=LANGS[cfg.nl][1];zr.innerHTML=tk(ctr(c));
   $('zov').hidden=false;say(ctx(c),zt)}
-function fitCard(card){if(!card||!card.querySelector)return;const pan=card.querySelector('.pan');if(!pan)return;
+let fsOpen=false;
+function whenFree(fn,g){const w=()=>{if(g!==undefined&&g!==gid)return;if(fsOpen)return setTimeout(w,150);fn()};w()}
+function showFS(by){if(cfg.opt&&cfg.opt.hold===false||!pile)return null;fsOpen=true;
+  const W=Math.min(innerWidth*.92,(innerHeight-110)*63/88,620);
+  $('fsc').innerHTML=cardH(pile,'cur','',pile.a==='p4'?chosen:null).replace(/^<button/,'<div').replace(/<\/button>$/,'</div>');
+  const c=$('fsc').firstElementChild;c.style.width=W+'px';$('fsby').textContent=by||'';$('fs').hidden=false;fitCard(c,true);return c.querySelector('.ct')}
+function closeFS(){fsOpen=false;$('fs').hidden=true;hold=false}
+function wordTap(sp){const box=sp.closest('[data-cid]');if(!box)return;const line=sp.closest('.ct,.zt'),ws=[...line.querySelectorAll('.w')],k=ws.indexOf(sp);
+  hlT.forEach(clearTimeout);hlT=[];box.querySelectorAll('.w.hl').forEach(x=>x.classList.remove('hl'));sp.classList.add('hl');
+  box.querySelectorAll('.cp,.cl').forEach(l=>{const a=l.querySelectorAll('.w')[k];if(a)a.classList.add('hl')});
+  const cid=box.dataset.cid!==''?+box.dataset.cid:null,trw=[...box.querySelectorAll('.cr .w,.zr .w')];let ti=cid==null?[]:trIdx(cid,k);if(ti===null)ti=trw.map((x,j)=>j);
+  ti.forEach(j=>{if(trw[j])trw[j].classList.add('hl')});
+  const t=sp.textContent.replace(/[.,!?;:«»"()¿¡]/g,'');if(t)say(t);setTimeout(()=>{if(!speaking){}},0)}
+function fitCard(card,grow){if(!card||!card.querySelector)return;const pan=card.querySelector('.pan');if(!pan)return;
   const els=[...pan.querySelectorAll('.ce,.ct,.cp,.cl,.cr,.ck')],w=card.clientWidth||80,b=w*[0,.13,.1,.08][s||1];
   const base={ce:w*.24,ct:b,cp:b*.72,cl:b*.62,cr:b*.78,ck:Math.max(8,w*.05)};
   els.forEach(e=>{const k=e.classList[0];e.style.fontSize=(base[k]||b)+'px'});
-  for(let i=0;i<18&&(pan.scrollHeight>pan.clientHeight+1||pan.scrollWidth>pan.clientWidth+1);i++)els.forEach(e=>{const f=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.max(6.5,f*.9)+'px'})}
+  const over=()=>pan.scrollHeight>pan.clientHeight+1||pan.scrollWidth>pan.clientWidth+1;
+  if(grow){const g=els.filter(e=>!e.classList.contains('ck')&&!e.classList.contains('ce'));for(let i=0;i<10&&!over();i++){g.forEach(e=>{e.style.fontSize=parseFloat(e.style.fontSize)*1.1+'px'})}}
+  for(let i=0;i<18&&over();i++)els.forEach(e=>{const f=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.max(6.5,f*.9)+'px'})}
 function fitTop(){try{const t=$('table'),b=$('bubble'),h=t.clientHeight-(b?b.offsetHeight:0)-22,w=t.clientWidth-(innerWidth<600?80:120);
-  if(h>0)$('topc').style.width=Math.max(100,Math.min(h*63/88,w,520))+'px';fitCard($('topc').querySelector('.cur'))}catch(e){}}
+  if(h>0)$('topc').style.width=Math.max(100,Math.min(h*63/88,w,520))+'px';fitCard($('topc').querySelector('.cur'),true)}catch(e){}}
 function fitHand(){try{$('hand').querySelectorAll('.card').forEach(fitCard)}catch(e){}}
 try{addEventListener('resize',()=>{fitTop();fitHand()})}catch(e){}
 function renderTop(){
@@ -482,7 +500,7 @@ function render(){
 }
 
 function startStage(){
-  setBack();LOG=[];try{$('log').innerHTML=''}catch(e){}hold=false;try{$('tap').hidden=true}catch(e){}gid++;over=false;pending=0;LL='';lastTop=null;chosen=null;lastBy=-1;seen=new Set();discard=[];
+  setBack();LOG=[];try{$('log').innerHTML=''}catch(e){}hold=false;try{$('tap').hidden=true}catch(e){}fsOpen=false;try{$('fs').hidden=true}catch(e){}gid++;over=false;pending=0;LL='';lastTop=null;chosen=null;lastBy=-1;seen=new Set();discard=[];
   set=cfg.mode==='t'?C.filter(c=>c.t===r-1):order.slice((r-1)*12,r*12).map(i=>C[i]);
   deck=[];
   {const qs=shuffle(Array.from({length:set.length*3},(_,q)=>q));let t=0;set.forEach(c=>{for(let m=0;m<3;m++){const q=qs[t++];deck.push({c,k:'BRGY'[q%4],n:(q>>2)%9+1})}})}
@@ -515,11 +533,10 @@ function play(pi,i){
   pre='';
   const pl=P[pi],c=pl.hand.splice(i,1)[0];discard.push(pile);pile=c;
   if(c.a==='p4'){if(pl.ai){const cnt={B:0,R:0,G:0,Y:0};pl.hand.forEach(x=>{if(cnt[x.k]!==undefined)cnt[x.k]++});chosen=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]}if(!'BRGY'.includes(chosen||'x'))chosen='BRGY'[Math.random()*4|0]}
-  if(!pl.ai&&!pl.remote&&cfg.opt.hold!==false&&P.some(p=>p.ai)){hold=true;$('tap').hidden=false}
   if(!pl.ai)$('game').classList.remove('hb'),hzLabel();
   const L=LL=ctx(c);
   lastBy=pi;spoke++;addLog(`${pl.name}: ${c.a?ACT[c.a].e:c.c.e} ${String(L).split(' ').slice(0,3).join(' ')}`);
-  $('bubble').textContent=pl.name==='أنت'?'أنت لعبتها':'لعبها '+pl.name;renderTop();say(L,$('bq'));
+  $('bubble').textContent=pl.name==='أنت'?'أنت لعبتها':'لعبها '+pl.name;renderTop();{const fe=showFS(pl.name==='أنت'?'أنت لعبتها':'لعبها '+pl.name);say(L,fe||$('bq'))}
   const sd=side(pi),extra=[];
   if(!c.a&&!seen.has(c.c.id)){seen.add(c.c.id);rp[sd]++}
   if(c.g){c.g=false;rp[sd]+=3;extra.push('💎 ورقة ذهبية: 3 نقاط');fx('💎')}
@@ -536,7 +553,7 @@ function play(pi,i){
     const fin2=()=>{if(c.a==='p2'){pre=note+`➕ ${tn} أخذ ورقتين ولا يلعب، و${who==='أنت'?'تلعب أنت':'يلعب '+who} مرة أخرى. `;turn=pi}
       else{pre=note+`${who==='أنت'?'اخترتَ':who+' اختار'} اللون ${COLN[chosen]}. ${tn} أخذ 4 أوراق، وعليه أن يلعب هذا اللون. `;turn=t1}
       coach(pre);step()};
-    if(!P[t1].ai&&!P[t1].remote){render();const g=gid;setTimeout(()=>{if(g===gid)pickCards(t1,k,fin2)},900);return}
+    if(!P[t1].ai&&!P[t1].remote){render();const g=gid;setTimeout(()=>whenFree(()=>pickCards(t1,k,fin2),g),900);return}
     draw(t1,k);sfx('draw');return fin2()}
   else{if(c.a){pending+=c.a==='p2'?2:4;fx('+'+pending);coach(note+(c.a==='p4'?`${pl.name==='أنت'?'اخترتَ':pl.name+' اختار'} اللون ${COLN[chosen]}. على من بعده سحب ${pending} أو الرد بورقة +4.`:''))}else coach(note||(pl.ai?`${pl.name} رمى ورقة.`:''));turn=nx(pi)}
   step();
@@ -545,9 +562,9 @@ function goOut(pi){const rest=set.filter(c=>!seen.has(c.id));if(!rest.length){en
   over=true;const g=gid,seq=rest.slice();addLog(`${P[pi].name}: أنهى أوراقه`);
   coach(`${P[pi].name==='أنت'?'أنهيتَ أوراقك':P[pi].name+' أنهى أوراقه'}. قبل إعلان الفائز تُكشف ${rest.length===1?'البطاقة التي لم تظهر':'البطاقات التي لم تظهر ('+rest.length+')'}.`);
   const nxt=()=>{if(g!==gid)return;const c=seq.shift();if(!c)return endStage(pi);seen.add(c.id);discard.push(pile);
-    pile={c,k:'BRGY'[Math.random()*4|0],n:1+(Math.random()*9|0)};lastBy=-1;spoke++;$('bubble').textContent='كشف قبل النهاية';render();say(ctx(pile),$('bq'));
-    const t0=Date.now(),w=()=>{if(g!==gid)return;if(speaking&&Date.now()-t0<8000)return setTimeout(w,150);setTimeout(nxt,600)};setTimeout(w,500)};
-  render();setTimeout(nxt,900);return true}
+    pile={c,k:'BRGY'[Math.random()*4|0],n:1+(Math.random()*9|0)};lastBy=-1;spoke++;$('bubble').textContent='كشف قبل النهاية';render();{const fe=showFS('كشف قبل النهاية');say(ctx(pile),fe||$('bq'))}
+    const t0=Date.now(),w=()=>{if(g!==gid)return;if(fsOpen||speaking&&Date.now()-t0<8000)return setTimeout(w,150);setTimeout(nxt,600)};setTimeout(w,500)};
+  render();setTimeout(()=>whenFree(nxt,g),900);return true}
 function aiMove(){
   pre='';
   const pl=P[turn],ok=pl.hand.map((c,i)=>i).filter(i=>can(pl.hand[i]));
@@ -564,7 +581,7 @@ function endStage(pi){
   if(stageWin===0){confetti();sfx('win')}
   coach(`${P[pi].name==='أنت'?'أنهيتَ أوراقك':P[pi].name+' أنهى أوراقه'}. مرحلة ${STAGES[s-1][1]} انتهت.`);
   const rest=set.filter(c=>!seen.has(c.id)),g=gid;
-  setTimeout(()=>{if(g===gid)summary()},1500);
+  setTimeout(()=>whenFree(summary,g),1500);
 }
 function bonus(list,i){
   if(i>=list.length){$('qov').hidden=true;return summary()}
@@ -628,8 +645,9 @@ $('pgo').onclick=()=>{view=turn;$('pov').hidden=true;step()};
 $('board').onclick=e=>{const b=e.target.closest('.lit');if(b)say(tx(C[+b.dataset.c]))};
 document.addEventListener('click',e=>{if(!hold)return;if(e.target.closest('#topc,#zov,#mus,#spd,#hz'))return;hold=false;$('tap').hidden=true;e.stopPropagation();e.preventDefault()},true);
 $('hz').onclick=()=>{$('game').classList.toggle('hb');hzLabel();fitHand();fitTop();setTimeout(()=>{fitHand();fitTop()},60)};
-$('topc').onclick=()=>{if(pile&&pile.c)zoom(pile);else say(ctx(pile),$('bq'))};
-$('zov').onclick=e=>{if(e.target.closest('.zf')){const zt=$('zbox').querySelector('.zt');return say(zt.textContent,zt)}$('zov').hidden=true};
+$('fs').onclick=e=>{const sp=e.target.closest('.ct .w');if(sp)return wordTap(sp);const c=e.target.closest('#fsc .card');if(c){const ct=c.querySelector('.ct');return say(ct.textContent,ct)}closeFS()};
+$('topc').onclick=e=>{const sp=e.target.closest('.ct .w');if(sp)return wordTap(sp);if(pile&&pile.c)zoom(pile);else say(ctx(pile),$('bq'))};
+$('zov').onclick=e=>{const sp=e.target.closest('.zt .w');if(sp)return wordTap(sp);if(e.target.closest('.zf')){const zt=$('zbox').querySelector('.zt');return say(zt.textContent,zt)}$('zov').hidden=true};
 let lpT=null,lpDone=false;$('hand').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');lpDone=false;clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{lpDone=true;const c=P[view].hand[+b.dataset.i];if(c&&c.c)zoom(c)},480)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('hand').addEventListener(t,()=>clearTimeout(lpT)));
 $('hand').onclick=e=>{if(lpDone){lpDone=false;return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=P[view].hand[i];
@@ -684,7 +702,7 @@ function apply(st){lastSeq=st.seq;clearInterval(helloT);$('lob').hidden=true;
   setBack();$('setup').hidden=true;$('game').hidden=false;
   if(changed){lastTop=null;$('bubble').textContent=lastBy<0?'ورقة البداية':lastBy===1?'أنت لعبتها':'لعبها '+P[lastBy].name}else lastTop=pile;
   render();
-  if(st.spoke!==heard){heard=st.spoke;say(ctx(pile),$('bq'),cfg.snd==='host')}
+  if(st.spoke!==heard){heard=st.spoke;const fe=st.lastBy>=0?showFS(st.lastBy===1?'أنت لعبتها':'لعبها '+P[st.lastBy].name):null;say(ctx(pile),fe||$('bq'),cfg.snd==='host')}
   if(st.fxN!==fxSeen&&st.fxT){fxSeen=st.fxN;const f=$('fx');f.textContent=st.fxT;f.classList.remove('go2');void f.offsetWidth;f.classList.add('go2')}
   if(st.sum)guestSum(st.sum);else{$('sov').hidden=true;
     coach(over?'انتهت المرحلة.':turn===1?(pending?`عليك ${pending} أوراق. ردّ بورقة من النوع نفسه أو اسحب.`:P[1].hand.some(can)?'دورك. ارمِ ورقة مرفوعة.':'لا ورقة توافق. اسحب ورقة.'):`دور ${P[turn].name}.`)}
