@@ -57,6 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px s
  html body #coach{font-size:13px;padding:4px 10px;min-height:0}html body #bar button{padding:5px 10px}html body #game{gap:4px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fsall{font:inherit;font-size:13px;background:#ffd23f;color:#1a1035;border:0;border-radius:99px;padding:5px 12px;margin-inline-end:6px;cursor:pointer}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </head>
@@ -240,7 +241,7 @@ select option{color:#111}
 @media (max-width:600px){.zc{width:min(86vw,46vh*.716)}#zbox{flex-direction:column;align-items:center}.zf .zt{font-size:19px}.zf .ze{font-size:48px}}
 #tap{margin:0 16px;background:var(--accent);color:var(--ink);border:0;border-radius:99px;padding:9px 18px;font:800 16px var(--disp);box-shadow:0 6px 20px #0008;animation:pulse 1s infinite alternate;pointer-events:none}
 #fs{flex-direction:column;gap:10px;background:#120a2ef7}#fsby{background:var(--accent);color:var(--ink);border-radius:99px;padding:3px 16px;font:800 15px var(--disp)}#fsc .card{animation:pop .45s cubic-bezier(.2,1.5,.5,1);border-width:4px;cursor:default}#fsc .card .ct .w{cursor:pointer}
-.ct .w,.zt .w{cursor:pointer}
+.ct .w,.zt .w,.cp .w,.cl .w,.cr .w{cursor:pointer}
 #qzb{max-width:560px}#qzc{background:#fffaf0;color:var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:center}
 .qzl{font-size:12px;color:#7a4bd6}#qzq{font:600 22px/1.5 var(--body)}#qzat{font:700 24px/1.45 var(--body)}#qzpr .cp,#qzpr .cl{display:block;font-size:17px;color:#7a4bd6}#qzrate[hidden]{display:none!important}
 #kgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -317,8 +318,8 @@ select option{color:#111}
   <button class="go alt" id="lcopy">انسخ رسالة الدعوة</button><div id="lcopyt" style="font-size:12px;word-break:break-all" hidden></div>
   <button class="plain" id="lcancel">إلغاء</button>
 </div></div>
-<div class="ov" id="zov" hidden><div id="zbox" data-cid=""><div class="zc zf"><span class="zn"></span><div class="ze"></div><div class="ct zt"></div></div><div class="zc zb"><div class="zl">النطق</div><div class="zp"></div><div class="zl">الترجمة</div><div class="cr zr"></div></div></div><div class="zh">اضغط في أي مكان للإغلاق · 🔊 اضغط الورقة لتسمعها</div></div>
-<div class="ov" id="fs" hidden><div id="fsby"></div><div id="fsc"></div><div class="zh">اضغط أي كلمة لتسمعها · اضغط خارج الورقة لتكمل</div></div>
+<div class="ov" id="zov" hidden><div id="zbox" data-cid=""><div class="zc zf"><span class="zn"></span><div class="ze"></div><div class="ct zt"></div></div><div class="zc zb"><div class="zl">النطق</div><div class="zp"></div><div class="zl">الترجمة</div><div class="cr zr"></div></div></div><div class="zh">اضغط أي كلمة لتسمعها · اضغط خارج الورقة للإغلاق</div></div>
+<div class="ov" id="fs" hidden><div id="fsby"></div><div id="fsc"></div><div class="zh"><button id="fsall" class="fsall">🔊 الجملة كاملة</button> اضغط أي كلمة لتسمعها · اضغط خارج الورقة لتكمل</div></div>
 <div class="ov" id="qzv" hidden><div class="box" id="qzb">
   <h2 id="qzt"></h2><div id="qzp" style="color:var(--soft);font-size:13px"></div>
   <div id="qzc" data-cid=""><div class="qzl">قل الجملة بلغة التعلّم بصوتك:</div><div class="cr" id="qzq"></div>
@@ -383,7 +384,7 @@ function say(t,el,mute){
   if(el){el.innerHTML=parts.map(x=>!x||/^\s+$/.test(x)?x:`<span class="w">${esc(x)}</span>`).join('');spans=[...el.querySelectorAll('.w')]}
   const box=el&&el.closest?el.closest('[data-cid]'):null,cid=box&&box.dataset.cid!==''?+box.dataset.cid:null;
   const side=box?[...box.querySelectorAll('.cp,.cl')].map(x=>[...x.querySelectorAll('.w')]):[],trw=box?[...box.querySelectorAll('.cr .w')]:[];
-  const mark=k=>{spans.forEach((sp,j)=>sp.classList.toggle('hl',j===k));side.forEach(l=>l.forEach((sp,j)=>sp.classList.toggle('hl',j===k)));
+  const mark=k=>{if(id!==sayN)return;spans.forEach((sp,j)=>sp.classList.toggle('hl',j===k));side.forEach(l=>l.forEach((sp,j)=>sp.classList.toggle('hl',j===k)));
     let ti=k<0||cid==null?[]:trIdx(cid,k);if(k>=0&&ti===null)ti=trw.map((x,j)=>j);trw.forEach((sp,j)=>sp.classList.toggle('hl',ti.includes(j)))};
   let gotB=false,started=false;
   const timed=()=>{if(started||!spans.length)return;started=true;let tm=0;
@@ -400,9 +401,9 @@ function say(t,el,mute){
   try{
     const u=new SpeechSynthesisUtterance(t);u.lang=LANGS[cfg.tl][0];u.rate=cfg.rate||.95;
     const v=VO.find(x=>x.name===cfg.voice);if(v)u.voice=v;
-    u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;hlT.forEach(clearTimeout);hlT=[];let k=0;offs.forEach((of,j)=>{if(of<=e.charIndex)k=j});mark(k)};
-    u.onstart=timed;u.onend=()=>{hlT.forEach(clearTimeout);hlT=[];mark(-1);fin()};u.onerror=fin;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
+    u.onboundary=e=>{if(id!==sayN)return;if(e.name&&e.name!=='word')return;gotB=true;hlT.forEach(clearTimeout);hlT=[];let k=0;offs.forEach((of,j)=>{if(of<=e.charIndex)k=j});mark(k)};
+    u.onstart=timed;u.onend=()=>{if(id!==sayN)return;hlT.forEach(clearTimeout);hlT=[];mark(-1);fin()};u.onerror=fin;
+    const busy=speechSynthesis.speaking||speechSynthesis.pending;speechSynthesis.cancel();if(busy)setTimeout(()=>{if(id===sayN)speechSynthesis.speak(u)},80);else speechSynthesis.speak(u);
   }catch(e){}
   hlT.push(setTimeout(timed,500));
   }
@@ -488,10 +489,17 @@ function showFS(by){if(cfg.opt&&cfg.opt.hold===false||!pile)return null;fsOpen=t
   $('fsc').innerHTML=cardH(pile,'cur','',pile.a==='p4'?chosen:null).replace(/^<button/,'<div').replace(/<\/button>$/,'</div>');
   const c=$('fsc').firstElementChild;c.style.width=W+'px';$('fsby').textContent=by||'';$('fs').hidden=false;fitCard(c,true);return c.querySelector('.ct')}
 function closeFS(){fsOpen=false;$('fs').hidden=true;hold=false}
+function anyTap(w){const box=w.closest('[data-cid]');if(!box)return false;const tw=[...box.querySelectorAll('.ct .w,.zt .w')];if(!tw.length)return false;
+  if(w.closest('.ct,.zt')){wordTap(w);return true}
+  const pl=w.closest('.cp,.cl');if(pl){const k=[...pl.querySelectorAll('.w')].indexOf(w);if(tw[k]){wordTap(tw[k]);return true}return false}
+  const rl=w.closest('.cr,.zr');if(rl){const j=[...rl.querySelectorAll('.w')].indexOf(w),cid=box.dataset.cid!==''?+box.dataset.cid:null;if(cid==null)return false;
+    for(let k=0;k<tw.length;k++){const ti=trIdx(cid,k);if(ti&&ti.includes(j)){wordTap(tw[k]);return true}}
+    box.querySelectorAll('.w.hl').forEach(x=>x.classList.remove('hl'));w.classList.add('hl');return true}
+  return false}
 function wordTap(sp){const box=sp.closest('[data-cid]');if(!box)return;const line=sp.closest('.ct,.zt'),ws=[...line.querySelectorAll('.w')],k=ws.indexOf(sp);
   hlT.forEach(clearTimeout);hlT=[];box.querySelectorAll('.w.hl').forEach(x=>x.classList.remove('hl'));sp.classList.add('hl');
   box.querySelectorAll('.cp,.cl').forEach(l=>{const a=l.querySelectorAll('.w')[k];if(a)a.classList.add('hl')});
-  const cid=box.dataset.cid!==''?+box.dataset.cid:null,trw=[...box.querySelectorAll('.cr .w,.zr .w')];let ti=cid==null?[]:trIdx(cid,k);if(ti===null)ti=trw.map((x,j)=>j);
+  const cid=box.dataset.cid!==''?+box.dataset.cid:null,trw=[...box.querySelectorAll('.cr .w,.zr .w')];let ti=cid==null?[]:trIdx(cid,k);if(ti===null)ti=[];
   ti.forEach(j=>{if(trw[j])trw[j].classList.add('hl')});
   const t=sp.textContent.replace(/[.,!?;:«»"()¿¡]/g,'');if(t)say(t);setTimeout(()=>{if(!speaking){}},0)}
 function fitCard(card,grow){if(!card||!card.querySelector)return;const pan=card.querySelector('.pan');if(!pan)return;
@@ -678,14 +686,14 @@ $('pgo').onclick=()=>{view=turn;$('pov').hidden=true;step()};
 $('board').onclick=e=>{const b=e.target.closest('.lit');if(b)say(tx(C[+b.dataset.c]))};
 document.addEventListener('click',e=>{if(!hold)return;if(e.target.closest('#topc,#zov,#mus,#spd,#hz'))return;hold=false;$('tap').hidden=true;e.stopPropagation();e.preventDefault()},true);
 $('hz').onclick=()=>{$('game').classList.toggle('hb');hzLabel();fitHand();fitTop();setTimeout(()=>{fitHand();fitTop()},60)};
-$('fs').onclick=e=>{const sp=e.target.closest('.ct .w');if(sp)return wordTap(sp);const c=e.target.closest('#fsc .card');if(c){const ct=c.querySelector('.ct');return say(ct.textContent,ct)}closeFS()};
+$('fs').onclick=e=>{if(e.target.closest('#fsall')){const ct=$('fsc').querySelector('.ct');if(ct)say(ct.textContent,ct);return}const w=e.target.closest('#fsc .w');if(w&&anyTap(w))return;if(e.target.closest('#fsc .card'))return;closeFS()};
 $('qzshow').onclick=()=>{$('qza').hidden=false;$('qzshow').hidden=true;$('qzrate').hidden=false;const a=$('qzat');say(a.textContent,a)};
 $('qzyes').onclick=()=>{const Q=QZ;if(Q.i<Q.n)Q.ok++;Q.i++;qzShow()};
 $('qzno').onclick=()=>{const Q=QZ;if(Q.i<Q.n)Q.miss.push(Q.q[Q.i]);Q.i++;qzShow()};
 $('qzend').onclick=()=>{const Q=QZ;QZ=null;s=Q.s0;$('qzv').hidden=true;Q.done()};
-$('qzv').addEventListener('click',e=>{const sp=e.target.closest('#qzat .w');if(sp)wordTap(sp)});
-$('topc').onclick=e=>{const sp=e.target.closest('.ct .w');if(sp)return wordTap(sp);if(pile&&pile.c)zoom(pile);else say(ctx(pile),$('bq'))};
-$('zov').onclick=e=>{const sp=e.target.closest('.zt .w');if(sp)return wordTap(sp);if(e.target.closest('.zf')){const zt=$('zbox').querySelector('.zt');return say(zt.textContent,zt)}$('zov').hidden=true};
+$('qzv').addEventListener('click',e=>{const w=e.target.closest('#qzc .w');if(w&&!$('qza').hidden)anyTap(w)});
+$('topc').onclick=e=>{const w=e.target.closest('.cur .w');if(w&&anyTap(w))return;if(pile&&pile.c)zoom(pile);else say(ctx(pile),$('bq'))};
+$('zov').onclick=e=>{const w=e.target.closest('#zbox .w');if(w&&anyTap(w))return;if(e.target.closest('.zf'))return;$('zov').hidden=true};
 let lpT=null,lpDone=false;$('hand').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');lpDone=false;clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{lpDone=true;const c=P[view].hand[+b.dataset.i];if(c&&c.c)zoom(c)},480)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('hand').addEventListener(t,()=>clearTimeout(lpT)));
 $('hand').onclick=e=>{if(lpDone){lpDone=false;return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=P[view].hand[i];
