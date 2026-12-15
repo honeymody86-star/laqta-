@@ -75,12 +75,16 @@ button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px s
 <style>
 header{display:flex;align-items:center;gap:10px;padding:6px 16px;flex-wrap:wrap}
 header h1{font:800 24px var(--disp);margin:0;color:var(--accent);text-shadow:0 2px 0 #0004}
+.home{font:700 13px var(--body);background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:99px;padding:5px 11px;cursor:pointer;flex:none}
+#setup:not([hidden])~* .home,body:has(#game[hidden]) .home{display:none}
+#hd .tp{color:#ffd23f;font-weight:800}
+#xov{z-index:60}.xbox{max-width:340px;text-align:center}.xbox p{color:var(--soft);font-size:14px}.xbt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #hd{flex:1;font-size:13px;color:#fff;text-shadow:0 1px 4px #000c}
 #pills{display:flex;gap:4px}
 .pill{font-size:12px;padding:2px 8px;border-radius:99px;background:#0003;white-space:nowrap;transition:all .3s}
 .pill.on{background:var(--accent);color:var(--ink);font-weight:600;transform:scale(1.08)}.pill.done{opacity:.55}
 </style>
-<header><h1>لقطة</h1><span id="hd">نسخة تجريبية ثانية</span><span id="pills"></span></header>
+<header><button id="home" class="home" aria-label="الرجوع للقائمة الرئيسية">🏠 القائمة</button><h1>لقطة</h1><span id="hd">نسخة تجريبية ثانية</span><span id="pills"></span></header>
 
 <style>
 #setup{padding:4px 16px 24px;overflow:auto;display:flex;flex-direction:column;gap:10px;max-width:540px;width:100%;margin:0 auto;animation:up .5s both}
@@ -319,6 +323,7 @@ select option{color:#111}
   <button class="plain" id="lcancel">إلغاء</button>
 </div></div>
 <div class="ov" id="zov" hidden><div id="zbox" data-cid=""><div class="zc zf"><span class="zn"></span><div class="ze"></div><div class="ct zt"></div></div><div class="zc zb"><div class="zl">النطق</div><div class="zp"></div><div class="zl">الترجمة</div><div class="cr zr"></div></div></div><div class="zh">اضغط أي كلمة لتسمعها · اضغط خارج الورقة للإغلاق</div></div>
+<div class="ov" id="xov" hidden><div class="box xbox"><h2>الخروج للقائمة الرئيسية؟</h2><p id="xmsg"></p><div class="xbt"><button class="go" id="xyes">نعم، اخرج</button><button class="go alt" id="xno">أكمل اللعب</button></div></div></div>
 <div class="ov" id="fs" hidden><div id="fsby"></div><div id="fsc"></div><div class="zh"><button id="fsall" class="fsall">🔊 الجملة كاملة</button> اضغط أي كلمة لتسمعها · اضغط خارج الورقة لتكمل</div></div>
 <div class="ov" id="qzv" hidden><div class="box" id="qzb">
   <h2 id="qzt"></h2><div id="qzp" style="color:var(--soft);font-size:13px"></div>
@@ -522,7 +527,7 @@ function renderTop(){
 }
 function render(){
   $('game').dataset.s=s;
-  $('hd').textContent=`الجولة ${rn} من 10 · ${cfg.mode==='t'?T[r-1][0]:'مخلوطة'}`;
+  $('hd').innerHTML=cfg.mode==='t'?`<b class="tp">الموضوع ${r} من ${T.length}: ${esc(T[r-1][0])}</b> · الجولة ${rn} من 10`:`<b class="tp">مواضيع مخلوطة</b> · الجولة ${rn} من 10`;
   $('pills').innerHTML=STAGES.map((x,i)=>`<span class="pill${i+1===s?' on':i+1<s?' done':''}">${x[0]} ${x[1]}</span>`).join('');
   $('score').textContent=sides().map(sd=>`${sideName(sd)}: ${wins[sd]} جولة، ${rp[sd]} نقطة`).join('  ·  ');
   $('seats').innerHTML=P.map((p,i)=>`<div class="seat t${side(i)===0?'a':'b'}${lastBy===i?' on':''}"><b>${p.name}<span class="mini">${'<i></i>'.repeat(Math.min(p.hand.length,6))}</span></b><span>${turn===i&&!over?'▶ دوره الآن · ':''}${lastBy===i?'لعب الورقة الظاهرة':(n()===4&&i===2?'شريكك · ':'')+p.hand.length+' ورقة'}</span></div>`).join('');
@@ -653,6 +658,10 @@ function finale(){
   try{localStorage.removeItem(KEY)}catch(e){}
   $('sgo').textContent='مباراة جديدة';go=()=>{$('sov').hidden=true;$('game').hidden=true;$('setup').hidden=false;init()};
 }
+$('home').onclick=e=>{e.stopPropagation();$('xmsg').textContent=cfg.online?'ستنتهي المباراة مع صديقك.':'تقدر ترجع لنفس المرحلة لاحقاً من زر «متابعة» في القائمة.';$('xov').hidden=false};
+$('xno').onclick=()=>{$('xov').hidden=true};
+$('xov').onclick=e=>{if(e.target.id==='xov')$('xov').hidden=true};
+$('xyes').onclick=()=>{try{save()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{musicOn(false)}catch(e){}try{location.reload()}catch(e){}};
 function init(){
   const sv=load(),m=document.querySelector('input[name=md]:checked').value;
   $('r0').innerHTML=T.map((t,i)=>`<option value="${i+1}">${i+1}${m==='t'?' · '+t[0]:''}</option>`).join('');
